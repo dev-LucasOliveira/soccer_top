@@ -3,6 +3,7 @@ import { assertCreator } from "@/lib/creator-auth";
 import { getPlayers, isSpectator } from "@/lib/participants";
 import { getActiveImpostorRound } from "@/lib/round";
 import {
+  ALL_IMPOSTOR_PLAYERS,
   buildRoundCardOptions,
   getImpostorTheme,
   listImpostorThemes,
@@ -239,14 +240,8 @@ export async function startImpostorGame(
     throw new Error(`Mínimo de ${MIN_IMPOSTOR_PLAYERS} participantes para iniciar`);
   }
 
-  const allNames = [
-    ...new Set(
-      themes.flatMap((theme) => [
-        ...theme.seededPicks.map((pick) => pick.playerName),
-        ...theme.pool,
-      ])
-    ),
-  ];
+  // Load all players, including the global pool, to guarantee any picked random cards have valid IDs.
+  const allNames = [...ALL_IMPOSTOR_PLAYERS];
   const playersByName = await resolvePlayerIdsByName(allNames);
 
   const impostor =
@@ -254,7 +249,7 @@ export async function startImpostorGame(
 
   const roundCreates = themes.map((theme, index) => {
     const seededNames = theme.seededPicks.map((pick) => pick.playerName);
-    const cardNames = buildRoundCardOptions(theme.pool, seededNames, 0);
+    const cardNames = buildRoundCardOptions(theme.pool, seededNames, 0, ALL_IMPOSTOR_PLAYERS);
     const cardIds = cardNames.map((name) => playersByName.get(name)!.id);
 
     return {
@@ -269,6 +264,25 @@ export async function startImpostorGame(
   });
 
   await prisma.$transaction(async (tx) => {
+    // Atomic guard: only one concurrent request may transition setup → active.
+    // If another request already advanced the session, count will be 0 and
+    // we abort without creating duplicate rounds or seed picks.
+    const { count: advanced } = await tx.session.updateMany({
+      where: { id: session.id, status: "setup" },
+      data: {
+        status: "active",
+        currentRoundNumber: 1,
+        impostorParticipantId: impostor.id,
+        impostorThemeId: null,
+        title: IMPOSTOR_SESSION_DISPLAY_TITLE,
+      },
+    });
+
+    if (advanced === 0) {
+      // Another request already started the game — nothing to do.
+      return;
+    }
+
     await tx.round.deleteMany({ where: { sessionId: session.id } });
 
     const createdRounds = await Promise.all(
@@ -291,17 +305,6 @@ export async function startImpostorGame(
       playersByName,
       tx
     );
-
-    await tx.session.update({
-      where: { id: session.id },
-      data: {
-        status: "active",
-        currentRoundNumber: 1,
-        impostorParticipantId: impostor.id,
-        impostorThemeId: null,
-        title: IMPOSTOR_SESSION_DISPLAY_TITLE,
-      },
-    });
   });
 }
 
@@ -327,7 +330,7 @@ export async function getImpostorView(
   }
 
   const isImpostor =
-    session.status === "active" &&
+    (session.status === "active" || session.status === "completed") &&
     session.impostorParticipantId === participantId;
 
   const roundThemeId = getRoundImpostorThemeId(round.filters);
@@ -707,88 +710,77 @@ export async function advanceImpostorSession(
         participantLists: await buildParticipantListsPayload(sessionFull.id),
       });
 
-      await prisma.$transaction([
-        prisma.round.update({
-          where: { id: roundFull.id },
+      let shouldRecordMatch = false;
+      let finalResultToRecord: typeof finalResult | null = null;
+
+      await prisma.$transaction(async (tx) => {
+        // Atomic guard: only one concurrent request may close the final round.
+        const { count: closed } = await tx.round.updateMany({
+          where: { id: roundFull.id, status: "voting" },
           data: { status: "completed" },
-        }),
-        prisma.roundResult.upsert({
+        });
+
+        if (closed === 0) {
+          // Another request already processed this transition.
+          return;
+        }
+
+        await tx.roundResult.upsert({
           where: { roundId: roundFull.id },
           create: {
             roundId: roundFull.id,
             data: JSON.stringify(roundResultData),
           },
           update: { data: JSON.stringify(roundResultData) },
-        }),
-        prisma.session.update({
+        });
+        await tx.session.update({
           where: { id: sessionFull.id },
           data: { status: "completed" },
-        }),
-        prisma.sessionResult.upsert({
+        });
+        await tx.sessionResult.upsert({
           where: { sessionId: sessionFull.id },
           create: {
             sessionId: sessionFull.id,
             data: JSON.stringify(finalResult),
           },
           update: { data: JSON.stringify(finalResult) },
-        }),
-        ...(eliminatedId && eliminatedId !== impostorId
-          ? [
-              prisma.participant.update({
-                where: { id: eliminatedId },
-                data: { status: "spectator", confirmedAt: null },
-              }),
-            ]
-          : []),
-      ]);
+        });
 
-      await safeRecordMatch(() =>
-        recordImpostorSessionMatch(sessionFull.id, finalResult)
-      );
-    } else {
-      const nextRound = sessionFull.rounds.find(
-        (round) => round.number === sessionFull.currentRoundNumber + 1
-      );
-
-      let nextRoundSeed:
-        | {
-            roundId: string;
-            theme: NonNullable<ReturnType<typeof getImpostorTheme>>;
-            participantIds: string[];
-            playersByName: Map<string, { id: string }>;
-          }
-        | null = null;
-
-      if (nextRound) {
-        const nextTheme = resolveImpostorRoundTheme(
-          nextRound,
-          sessionFull.impostorThemeId
-        );
-        if (!nextTheme) {
-          throw new Error("Tema da próxima rodada inválido");
+        if (eliminatedId && eliminatedId !== impostorId) {
+          await tx.participant.update({
+            where: { id: eliminatedId },
+            data: { status: "spectator", confirmedAt: null },
+          });
         }
 
-        const activeParticipants = players.filter(
-          (participant) => participant.id !== eliminatedId
-        );
-        const playersByName = await resolvePlayerIdsByName([
-          ...nextTheme.seededPicks.map((pick) => pick.playerName),
-          ...nextTheme.pool,
-        ]);
+        // Signal that safeRecordMatch should run after the transaction commits.
+        shouldRecordMatch = true;
+        finalResultToRecord = finalResult;
+      });
 
-        nextRoundSeed = {
-          roundId: nextRound.id,
-          theme: nextTheme,
-          participantIds: activeParticipants.map((participant) => participant.id),
-          playersByName,
-        };
+      if (shouldRecordMatch && finalResultToRecord) {
+        await safeRecordMatch(() =>
+          recordImpostorSessionMatch(sessionFull.id, finalResultToRecord!)
+        );
       }
 
+    } else {
+      // next_round: close this round and record the result.
+      // The next round will be opened in a separate advance call (roundStatus === "completed").
+      // This creates a visible intermediate state so clients can display the elimination result
+      // before being redirected to the next pick screen (C-6 fix).
       await prisma.$transaction(async (tx) => {
-        await tx.round.update({
-          where: { id: roundFull.id },
+        // Atomic guard: only one concurrent request may transition voting → completed.
+        const { count: closed } = await tx.round.updateMany({
+          where: { id: roundFull.id, status: "voting" },
           data: { status: "completed" },
         });
+
+        if (closed === 0) {
+          // Another request already processed this transition — nothing to do.
+          return;
+        }
+
         await tx.roundResult.upsert({
           where: { roundId: roundFull.id },
           create: {
@@ -804,39 +796,68 @@ export async function advanceImpostorSession(
             data: { status: "spectator", confirmedAt: null },
           });
         }
-
-        if (nextRound) {
-          await tx.session.update({
-            where: { id: sessionFull.id },
-            data: { currentRoundNumber: nextRound.number },
-          });
-          await tx.round.update({
-            where: { id: nextRound.id },
-            data: { status: "open" },
-          });
-          await tx.participant.updateMany({
-            where: {
-              sessionId: sessionFull.id,
-              status: { not: "spectator" },
-            },
-            data: { status: "building", confirmedAt: null },
-          });
-
-          if (nextRoundSeed) {
-            await createRoundSeedPicks(
-              nextRoundSeed.roundId,
-              nextRoundSeed.theme,
-              nextRoundSeed.participantIds,
-              nextRoundSeed.playersByName,
-              tx
-            );
-          }
-        }
       });
     }
   } else if (roundFull.status === "completed") {
-    throw new Error("Rodada já encerrada");
+    // Step 2: open the next round (host pressed "Próxima rodada" after seeing elimination result).
+    const nextRound = sessionFull.rounds.find(
+      (round) => round.number === sessionFull.currentRoundNumber + 1
+    );
+
+    if (!nextRound) {
+      throw new Error("Não há próxima rodada — a partida já encerrou");
+    }
+
+    const activePlayers = getPlayers(sessionFull.participants).filter(
+      (p) => p.status !== "spectator"
+    );
+
+    const nextTheme = resolveImpostorRoundTheme(
+      nextRound,
+      sessionFull.impostorThemeId
+    );
+    if (!nextTheme) {
+      throw new Error("Tema da próxima rodada inválido");
+    }
+
+    const playersByName = await resolvePlayerIdsByName([
+      ...nextTheme.seededPicks.map((pick) => pick.playerName),
+      ...nextTheme.pool,
+    ]);
+
+    await prisma.$transaction(async (tx) => {
+      // Atomic guard: only one concurrent request may open the next round.
+      const { count: opened } = await tx.round.updateMany({
+        where: { id: nextRound.id, status: "pending" },
+        data: { status: "open" },
+      });
+
+      if (opened === 0) {
+        // Another request already opened this round — nothing to do.
+        return;
+      }
+
+      await tx.session.update({
+        where: { id: sessionFull.id },
+        data: { currentRoundNumber: nextRound.number },
+      });
+      await tx.participant.updateMany({
+        where: {
+          sessionId: sessionFull.id,
+          status: { not: "spectator" },
+        },
+        data: { status: "building", confirmedAt: null },
+      });
+      await createRoundSeedPicks(
+        nextRound.id,
+        nextTheme,
+        activePlayers.map((p) => p.id),
+        playersByName,
+        tx
+      );
+    });
   } else {
+
     throw new Error("Rodada não está em fase avançável");
   }
 

@@ -78,7 +78,7 @@ export function SessionVoiceShell({ children }: { children: React.ReactNode }) {
 
   return (
     <VoiceChatProvider sessionCode={code} participantId={participantId}>
-      <div className="pb-[var(--voice-chat-inset,0px)]">{children}</div>
+      <div>{children}</div>
       <VoiceChatControls />
     </VoiceChatProvider>
   );

@@ -47,10 +47,11 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const { code } = await context.params;
     const body = await request.json();
-    const { participantId, alias, targetParticipantId } = body as {
+    const { participantId, alias, targetParticipantId, guestToken } = body as {
       participantId: string;
       alias?: string;
       targetParticipantId?: string;
+      guestToken?: string;
     };
 
     if (!participantId) {
@@ -68,6 +69,31 @@ export async function POST(request: Request, context: RouteContext) {
           { error: "targetParticipantId é obrigatório" },
           { status: 400 }
         );
+      }
+
+      // Verify the caller owns the participantId they are voting as.
+      // This prevents forged votes: a client cannot submit a vote
+      // on behalf of another participant (C-4).
+      if (!guestToken) {
+        return NextResponse.json(
+          { error: "guestToken é obrigatório" },
+          { status: 400 }
+        );
+      }
+
+      const session = await prisma.session.findUnique({
+        where: { code },
+        select: {
+          participants: {
+            where: { id: participantId },
+            select: { guestToken: true },
+          },
+        },
+      });
+
+      const participant = session?.participants[0];
+      if (!participant || participant.guestToken !== guestToken) {
+        return NextResponse.json({ error: "Não autorizado" }, { status: 403 });
       }
 
       const state = await castImpostorVote(

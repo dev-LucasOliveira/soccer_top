@@ -68,7 +68,7 @@ export function Dialog({
         if (e.target === ref.current) onClose();
       }}
       className={cn(
-        "fixed inset-0 z-50 m-0 h-full w-full max-h-none max-w-none overflow-y-auto overscroll-contain border-0 bg-transparent p-4 backdrop:bg-black/50 open:flex open:items-start open:justify-center open:py-4 sm:open:items-center",
+        "fixed inset-0 z-50 m-0 h-full w-full max-h-none max-w-none overflow-y-auto overscroll-contain border-0 bg-transparent p-4 backdrop:bg-black/50 open:flex open:items-center open:justify-center open:py-4",
         className
       )}
     >
@@ -85,7 +85,7 @@ export function Dialog({
         >
           {title}
         </h2>
-        <div className="mt-3 flex min-h-0 flex-1 flex-col">{children}</div>
+        <div className="mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto scroll-subtle pr-1">{children}</div>
       </div>
     </dialog>
   );

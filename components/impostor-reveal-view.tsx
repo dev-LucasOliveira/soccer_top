@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buildParticipantPath } from "@/lib/session-info";
 import { ImpostorPhaseControls } from "@/components/impostor-phase-controls";
+import { getGuestToken } from "@/lib/guest";
 import type { ImpostorViewState } from "@/lib/types";
 
 export function ImpostorRevealView({
@@ -18,44 +19,104 @@ export function ImpostorRevealView({
   const router = useRouter();
   const [state, setState] = useState<ImpostorViewState | null>(null);
   const [error, setError] = useState("");
+  const [isDisconnected, setIsDisconnected] = useState(false);
+  const fetchSeq = useRef(0);
+  const isNavigating = useRef(false);
 
-  async function fetchState() {
-    const res = await fetch(
-      `/api/sessions/${sessionCode}/impostor?participantId=${participantId}`
-    );
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error);
-    setState(data);
+  async function fetchState(signal?: AbortSignal) {
+    const seq = ++fetchSeq.current;
+    const guestToken = getGuestToken();
+    const url = `/api/sessions/${sessionCode}/impostor?participantId=${participantId}${
+      guestToken ? `&guestToken=${encodeURIComponent(guestToken)}` : ""
+    }`;
+    try {
+      const res = await fetch(url, { signal });
+      if (signal?.aborted || isNavigating.current) return;
+      const data = await res.json();
+      if (seq !== fetchSeq.current || isNavigating.current) return; // discard stale response (M-3)
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 404) {
+          isNavigating.current = true;
+          router.push(`/s/${sessionCode}/status`);
+          return;
+        }
+        throw new Error(data.error);
+      }
+      setIsDisconnected(false);
+      setState(data);
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+      setIsDisconnected(true);
+      throw err;
+    }
   }
 
   useEffect(() => {
-    fetchState().catch((err) =>
+    const controller = new AbortController();
+
+    fetchState(controller.signal).catch((err) =>
       setError(err instanceof Error ? err.message : "Erro ao carregar")
     );
+
     const interval = setInterval(() => {
-      fetchState().catch(() => undefined);
+      fetchState(controller.signal).catch(() => undefined);
     }, 5000);
-    return () => clearInterval(interval);
+
+    // M-5: refresh immediately when tab becomes visible again
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible" && !controller.signal.aborted) {
+        fetchState(controller.signal).catch(() => undefined);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      clearInterval(interval);
+      controller.abort(); // A-4: cancel in-flight requests on unmount
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [sessionCode, participantId]);
 
+  // M-6: mark navigating to prevent stale setState after router.push
   useEffect(() => {
     if (!state) return;
     if (state.roundStatus !== "reveal") {
+      isNavigating.current = true;
       fetch(`/api/sessions/${sessionCode}?participantId=${participantId}`)
         .then((res) => res.json().then((session) => ({ res, session })))
         .then(({ res, session }) => {
           if (res.ok) {
             router.push(buildParticipantPath(sessionCode, session, participantId));
+          } else {
+            isNavigating.current = false;
           }
-        });
+        })
+        .catch(() => { isNavigating.current = false; });
     }
   }, [state?.roundStatus, sessionCode, participantId, router, state]);
 
   if (!state) {
     return (
-      <p className="loading-pulse text-center text-on-pitch-muted">
-        Carregando...
-      </p>
+      <div className="space-y-6">
+        <Card className="p-4">
+          <div className="h-6 w-1/2 animate-pulse rounded bg-white/10 mb-2"></div>
+          <div className="h-4 w-3/4 animate-pulse rounded bg-white/5"></div>
+        </Card>
+        <div className="grid gap-4 md:grid-cols-2">
+          {[1, 2].map((i) => (
+            <Card key={i} className="overflow-hidden p-0">
+              <div className="border-b border-card-border px-4 py-3">
+                <div className="h-5 w-1/3 animate-pulse rounded bg-white/10"></div>
+              </div>
+              <div className="p-4 space-y-1.5">
+                {[1, 2, 3].map((j) => (
+                  <div key={j} className="h-11 w-full animate-pulse rounded-lg bg-off-white-muted"></div>
+                ))}
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
     );
   }
 
@@ -64,7 +125,10 @@ export function ImpostorRevealView({
       <Card className="p-4">
         {state.isImpostor ? (
           <>
-            <Badge variant="default" className="mb-2 border-red-400/40 text-red-300">
+            <Badge 
+              variant="impostor" 
+              className="mb-2 text-[10px] font-bold"
+            >
               Você é o impostor
             </Badge>
             <h2 className="font-display text-lg text-foreground">
@@ -125,6 +189,9 @@ export function ImpostorRevealView({
         waitingHint="Debatam com calma. O criador abre a votação quando vocês estiverem prontos."
       />
 
+      {isDisconnected && (
+        <p className="text-center text-xs text-yellow-400">Reconectando...</p>
+      )}
       {error && <p className="text-center text-sm text-red-400">{error}</p>}
     </div>
   );

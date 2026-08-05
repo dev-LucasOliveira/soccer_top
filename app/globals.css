@@ -227,6 +227,20 @@ body {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
+.impostor-chip {
+  background: #3f1515;
+  color: #fca5a5;
+  border: 1px solid rgba(252, 165, 165, 0.3);
+  box-shadow: 0 2px 8px rgba(63, 21, 21, 0.2);
+}
+
+[data-theme="night"] .impostor-chip {
+  background: #1c0a0a;
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
 .rank-badge-gold {
   font-weight: 700;
 }

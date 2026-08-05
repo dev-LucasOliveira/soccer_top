@@ -383,11 +383,24 @@ function getImpostorAdvanceAction(session: {
     const allVoted =
       session.voteProgress != null &&
       session.voteProgress.voted >= session.voteProgress.total;
-    const isLastRound = session.currentRoundNumber >= session.totalRounds;
     return {
       canAdvance: allVoted,
-      label: isLastRound ? "Ver resultado final" : "Encerrar rodada",
-      redirect: isLastRound ? "/results" : "/status",
+      label: "Encerrar rodada",
+    };
+  }
+
+  if (round.status === "completed") {
+    const isLastRound = session.currentRoundNumber >= (session.totalRounds || 3);
+    if (isLastRound) {
+      return {
+        canAdvance: true,
+        label: "Ver resultado final",
+        redirect: "/results",
+      };
+    }
+    return {
+      canAdvance: true,
+      label: `Próxima rodada`,
     };
   }
 
@@ -635,6 +648,18 @@ export function getWaitingMessage(
           : "Todos votaram! Aguardando o criador encerrar a rodada.";
       }
       return "Vote em quem você acha que é o impostor.";
+    }
+
+    if (roundStatus === "completed") {
+      const isLastRound = session.currentRoundNumber >= session.totalRounds;
+      if (isLastRound) {
+        return session.isCreator
+          ? "Rodada encerrada. Avance para ver o resultado final."
+          : "Rodada encerrada. Aguardando o criador revelar o resultado.";
+      }
+      return session.isCreator
+        ? "Rodada encerrada. Inicie a próxima quando estiver pronto."
+        : "Rodada encerrada. Aguardando o criador iniciar a próxima.";
     }
 
     return "Aguardando a próxima etapa.";
@@ -979,6 +1004,12 @@ function getImpostorParticipantRoute(
     if (!myParticipant?.hasVoted) {
       return "/vote";
     }
+    return "/status";
+  }
+
+  if (roundStatus === "completed") {
+    // Intermediate state: round is closed, next round not yet opened.
+    // Keep everyone on status screen until the host opens the next round.
     return "/status";
   }
 

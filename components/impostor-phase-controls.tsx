@@ -109,7 +109,7 @@ export function ImpostorPhaseControls({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="sticky bottom-4 z-40 space-y-3 rounded-xl border border-card-border bg-background/95 p-4 shadow-lg backdrop-blur-md sm:static sm:space-y-3 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
       {session.isCreator && session.advanceAction ? (
         <>
           {creatorHint && (

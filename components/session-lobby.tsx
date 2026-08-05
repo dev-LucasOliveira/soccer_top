@@ -745,7 +745,7 @@ export function SessionLobby({
         <p className="text-center text-sm text-red-400">{returnToLobbyError}</p>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+      <div className="sticky bottom-4 z-40 flex flex-col gap-3 rounded-xl border border-card-border bg-background/95 p-4 shadow-lg backdrop-blur-md sm:static sm:flex-row sm:justify-center sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
         {session.status === "completed" ? (
           <>
             <Link href={`/s/${code}/results`}>

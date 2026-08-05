@@ -6,7 +6,7 @@ export function Badge({
   children,
 }: {
   className?: string;
-  variant?: "default" | "success" | "warning" | "gold";
+  variant?: "default" | "success" | "warning" | "gold" | "impostor";
   children: React.ReactNode;
 }) {
   return (
@@ -17,6 +17,7 @@ export function Badge({
         variant === "success" && "bg-pitch text-off-white",
         variant === "warning" && "border border-amber-400/50 bg-amber-200 text-amber-950",
         variant === "gold" && "gold-chip font-semibold",
+        variant === "impostor" && "impostor-chip uppercase tracking-widest",
         className
       )}
     >

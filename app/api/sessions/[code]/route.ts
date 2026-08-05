@@ -381,7 +381,10 @@ export async function GET(request: Request, context: RouteContext) {
       advanceAction,
       dueloView,
       listaSecretaMpView,
-      filters: currentRound?.filters ?? {},
+      filters:
+        session.gameMode === "impostor" && currentRound?.status !== "completed"
+          ? {}
+          : (currentRound?.filters ?? {}),
       topN: currentRound?.topN ?? 10,
       lastWinningList,
       lastRoundPoints,

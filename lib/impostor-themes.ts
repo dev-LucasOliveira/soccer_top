@@ -236,14 +236,40 @@ export function shuffleArray<T>(items: T[]): T[] {
   return copy;
 }
 
+export const ALL_IMPOSTOR_PLAYERS = [
+  ...new Set(
+    IMPOSTOR_THEMES.flatMap((theme) => [
+      ...theme.seededPicks.map((pick) => pick.playerName),
+      ...theme.pool,
+    ])
+  ),
+];
+
 export function buildRoundCardOptions(
   pool: string[],
   seededNames: string[],
-  roundIndex: number
+  roundIndex: number,
+  globalPool: string[] = []
 ): string[] {
-  const available = shuffleArray(
-    pool.filter((name) => !seededNames.includes(name))
+  const availableCorrect = pool.filter((name) => !seededNames.includes(name));
+  
+  // Pick exactly 1 correct answer (can use roundIndex as a deterministic offset)
+  const correctCard = availableCorrect[roundIndex % availableCorrect.length];
+
+  if (globalPool.length === 0) {
+    // Fallback if no global pool is provided
+    const available = shuffleArray(availableCorrect);
+    const start = roundIndex * 3;
+    return available.slice(start, start + 3);
+  }
+
+  // Get random wrong cards from the global pool
+  const availableWrong = globalPool.filter(
+    (name) => !pool.includes(name) && !seededNames.includes(name)
   );
-  const start = roundIndex * 3;
-  return available.slice(start, start + 3);
+  
+  const wrongCards = shuffleArray(availableWrong).slice(0, 2);
+
+  // Return the 3 cards shuffled so the correct one is not always first
+  return shuffleArray([correctCard, ...wrongCards]);
 }
