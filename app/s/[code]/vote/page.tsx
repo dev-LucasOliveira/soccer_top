@@ -82,7 +82,6 @@ export default function VotePage({
         title={roundTitle}
         code={code}
         stepLabel={stepLabel || (gameMode === "impostor" ? "Eliminação" : "Votação")}
-        backHref={`/s/${code}/status`}
         showCode={false}
       />
       {gameMode === "impostor" ? (

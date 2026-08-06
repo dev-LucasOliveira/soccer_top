@@ -206,7 +206,9 @@ export async function GET(request: Request, context: RouteContext) {
         ? session.listaSecretaTotalRounds
         : session.gameMode === "duelo"
           ? session.umSoTotalRounds
-          : null;
+          : session.gameMode === "impostor"
+            ? session.impostorTotalRounds
+            : null;
 
     const showPicks =
       session.gameMode !== "impostor" &&
@@ -289,6 +291,7 @@ export async function GET(request: Request, context: RouteContext) {
           ? null
           : getImpostorTheme(session.impostorThemeId),
       impostorThemeSelected: Boolean(session.impostorThemeId),
+      impostorTotalRounds: session.impostorTotalRounds,
       isImpostor: viewerIsImpostor,
       umSoTotalRounds: session.umSoTotalRounds,
       listaSecretaTotalRounds: session.listaSecretaTotalRounds,
@@ -361,19 +364,29 @@ export async function GET(request: Request, context: RouteContext) {
     });
 
     const lastCompletedRound =
+      (session.gameMode === "ranking" || session.gameMode === "impostor") &&
       currentRound?.status === "completed"
         ? await getLastCompletedRoundResult(code)
         : null;
 
-    const lastWinningList = lastCompletedRound
-      ? getRoundWinningList({
-          ...lastCompletedRound.data,
-          roundNumber: lastCompletedRound.roundNumber,
-          roundTitle: lastCompletedRound.roundTitle,
-        })
-      : null;
+    const lastWinningList =
+      session.gameMode === "ranking" && lastCompletedRound
+        ? getRoundWinningList({
+            ...lastCompletedRound.data,
+            roundNumber: lastCompletedRound.roundNumber,
+            roundTitle: lastCompletedRound.roundTitle,
+          })
+        : null;
 
-    const lastRoundPoints = lastCompletedRound?.data.pointsByParticipant;
+    const lastRoundPoints =
+      session.gameMode === "ranking"
+        ? lastCompletedRound?.data.pointsByParticipant
+        : undefined;
+
+    const lastElimination =
+      session.gameMode === "impostor"
+        ? (lastCompletedRound?.data as any)?.elimination ?? null
+        : null;
 
     return NextResponse.json({
       ...sessionPayload,
@@ -388,11 +401,12 @@ export async function GET(request: Request, context: RouteContext) {
       topN: currentRound?.topN ?? 10,
       lastWinningList,
       lastRoundPoints,
+      lastElimination,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error(error);
     return NextResponse.json(
-      { error: "Erro ao buscar sala" },
+      { error: "Erro ao buscar sala: " + (error?.message || String(error)) },
       { status: 500 }
     );
   }

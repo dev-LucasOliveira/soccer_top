@@ -44,16 +44,23 @@ export function checkImpostorOutcome(
   wasTie: boolean,
   impostorParticipantId: string,
   roundNumber: number,
-  totalRounds: number
+  totalRounds: number,
+  activePlayerCountAfterElimination: number
 ): ImpostorOutcome {
   const isFinalRound = roundNumber >= totalRounds;
 
-  if (wasTie || !eliminatedId) {
-    return isFinalRound ? "impostor_win" : "continue";
-  }
-
   if (eliminatedId === impostorParticipantId) {
     return "crew_win";
+  }
+
+  // Regra de paridade: Se restam 2 jogadores, significa 1 impostor e 1 inocente.
+  // Como nunca haverá maioria para os inocentes, o impostor vence automaticamente.
+  if (activePlayerCountAfterElimination <= 2) {
+    return "impostor_win";
+  }
+
+  if (wasTie || !eliminatedId) {
+    return isFinalRound ? "impostor_win" : "continue";
   }
 
   return isFinalRound ? "impostor_win" : "continue";

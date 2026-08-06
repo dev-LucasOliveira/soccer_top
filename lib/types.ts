@@ -195,6 +195,7 @@ export type ImpostorViewState = {
   myPicks: ImpostorListPick[];
   cardOptions: ImpostorCard[];
   hasConfirmed: boolean;
+  isSpectator: boolean;
   participantLists: ImpostorParticipantList[];
 };
 

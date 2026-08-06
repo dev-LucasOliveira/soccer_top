@@ -76,7 +76,6 @@ export default function RevealPage({
         title={roundTitle || "Debate"}
         code={code}
         stepLabel={stepLabel || "Debate"}
-        backHref={`/s/${code}/status`}
         showCode={false}
       />
       <ImpostorRevealView sessionCode={code} participantId={participantId} />

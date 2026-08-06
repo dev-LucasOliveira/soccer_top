@@ -24,9 +24,8 @@ export function Button({
         variant === "gold" &&
           "bg-gradient-to-b from-gold-light to-gold text-gold-foreground shadow-sm hover:from-gold hover:to-gold-dark disabled:border disabled:border-gold/30 disabled:bg-gold/35 disabled:from-gold/35 disabled:to-gold/35 disabled:text-gold-foreground/60 disabled:shadow-none",
         variant === "ghost" &&
-          "bg-transparent text-off-white/85 hover:bg-off-white/10 hover:text-off-white disabled:text-off-white/45",
-        variant === "danger" &&
-          "bg-red-600 text-off-white hover:bg-red-700 disabled:bg-red-600/40 disabled:text-off-white/70",
+          "bg-transparent text-foreground/80 hover:bg-foreground/5 hover:text-foreground disabled:text-foreground/40",
+        variant === "danger" && "btn-danger",
         size === "sm" && "px-3 py-1.5 text-sm",
         size === "md" && "px-4 py-2.5 text-sm",
         size === "lg" && "px-6 py-3.5 text-base",

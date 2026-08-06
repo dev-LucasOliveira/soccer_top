@@ -59,9 +59,11 @@ function ListPreview({
 export function ImpostorPickView({
   sessionCode,
   participantId,
+  onStateLoaded,
 }: {
   sessionCode: string;
   participantId: string;
+  onStateLoaded?: (state: ImpostorViewState) => void;
 }) {
   const router = useRouter();
   const [state, setState] = useState<ImpostorViewState | null>(null);
@@ -93,6 +95,7 @@ export function ImpostorPickView({
       }
       setIsDisconnected(false);
       setState(data);
+      onStateLoaded?.(data);
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") return;
       setIsDisconnected(true);
@@ -231,21 +234,23 @@ export function ImpostorPickView({
         </div>
       </Card>
 
-      {!state.hasConfirmed && (
+      {(!state.hasConfirmed || state.isSpectator) && (
         <div className="space-y-3">
           <h3 className="font-display text-lg text-off-white">
-            Escolha 1 carta
+            {state.isSpectator ? "Cartas da rodada" : "Escolha 1 carta"}
           </h3>
           <div className="grid gap-3 sm:grid-cols-3">
             {state.cardOptions.map((card) => (
               <button
                 key={card.playerId}
                 type="button"
-                onClick={() => setSelectedCard(card.playerId)}
+                onClick={() => !state.isSpectator && setSelectedCard(card.playerId)}
                 className={`rounded-xl border p-4 text-left transition-colors ${
                   selectedCard === card.playerId
                     ? "border-gold/50 bg-gold/10"
-                    : "border-card-border bg-off-white-muted hover:border-gold/25"
+                    : "border-card-border bg-off-white-muted"
+                } ${
+                  !state.isSpectator ? "hover:border-gold/25" : "cursor-default opacity-90"
                 }`}
               >
                 <p className="font-medium text-foreground">{card.playerName}</p>
@@ -256,21 +261,23 @@ export function ImpostorPickView({
             ))}
           </div>
 
-          <div className="sticky bottom-4 z-40 rounded-xl border border-card-border bg-background/95 p-4 shadow-lg backdrop-blur-md sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
-            <Button
-              variant="gold"
-              size="lg"
-              className="w-full"
-              disabled={!selectedCard || submitting}
-              onClick={handleConfirm}
-            >
-              {submitting ? "Confirmando..." : "Confirmar escolha"}
-            </Button>
-          </div>
+          {!state.isSpectator && (
+            <div className="sticky bottom-4 z-40 rounded-xl border border-card-border bg-background/95 p-4 shadow-lg backdrop-blur-md sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+              <Button
+                variant="gold"
+                size="lg"
+                className="w-full"
+                disabled={!selectedCard || submitting}
+                onClick={handleConfirm}
+              >
+                {submitting ? "Confirmando..." : "Confirmar escolha"}
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
-      {state.hasConfirmed && (
+      {state.hasConfirmed && !state.isSpectator && (
         <p className="text-center text-sm text-text-muted">
           Escolha confirmada. Aguardando os outros jogadores.
         </p>

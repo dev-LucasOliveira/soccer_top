@@ -66,6 +66,12 @@ export function ImpostorPhaseControls({
 
   async function handleAdvance() {
     if (!session?.advanceAction) return;
+
+    if (session.status === "completed" && session.advanceAction.redirect) {
+      router.push(`/s/${sessionCode}${session.advanceAction.redirect}`);
+      return;
+    }
+
     setAdvancing(true);
     setError("");
 
@@ -86,6 +92,8 @@ export function ImpostorPhaseControls({
       );
       const sessionData = await sessionRes.json();
       if (sessionRes.ok) {
+        setSession(sessionData);
+        // Usamos o route builder para lidar com todos os redirecionamentos após avanço
         router.push(buildParticipantPath(sessionCode, sessionData, participantId));
         return;
       }
@@ -105,6 +113,13 @@ export function ImpostorPhaseControls({
     session.currentRound?.status === expectedRoundStatus;
 
   if (!onExpectedPhase) {
+    return null;
+  }
+
+  const isCreatorWithAction = Boolean(session.isCreator && session.advanceAction);
+  const hasContent = isCreatorWithAction || waitingHint || error;
+
+  if (!hasContent) {
     return null;
   }
 

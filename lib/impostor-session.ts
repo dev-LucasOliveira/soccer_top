@@ -225,8 +225,6 @@ export async function startImpostorGame(
     throw new Error("O jogo já foi iniciado");
   }
 
-  const themes = pickRandomImpostorThemes(IMPOSTOR_TOTAL_ROUNDS);
-
   const players = getPlayers(
     (
       await prisma.participant.findMany({
@@ -239,6 +237,11 @@ export async function startImpostorGame(
   if (players.length < MIN_IMPOSTOR_PLAYERS) {
     throw new Error(`Mínimo de ${MIN_IMPOSTOR_PLAYERS} participantes para iniciar`);
   }
+
+  const requestedRounds = session.impostorTotalRounds || IMPOSTOR_TOTAL_ROUNDS;
+  const finalTotalRounds = Math.max(1, Math.min(requestedRounds, players.length - 2));
+
+  const themes = pickRandomImpostorThemes(finalTotalRounds);
 
   // Load all players, including the global pool, to guarantee any picked random cards have valid IDs.
   const allNames = [...ALL_IMPOSTOR_PLAYERS];
@@ -274,6 +277,7 @@ export async function startImpostorGame(
         currentRoundNumber: 1,
         impostorParticipantId: impostor.id,
         impostorThemeId: null,
+        impostorTotalRounds: finalTotalRounds,
         title: IMPOSTOR_SESSION_DISPLAY_TITLE,
       },
     });
@@ -347,10 +351,23 @@ export async function getImpostorView(
     : [];
   const cardById = new Map(cardPlayers.map((player) => [player.id, player]));
 
-  const myPicks = await aggregateParticipantPicksForRound(
+  const targetRank = getImpostorTargetRank(round.number);
+
+  let myPicks = await aggregateParticipantPicksForRound(
     round.id,
     participantId
   );
+
+  if (isSpectator(viewer)) {
+    const activePlayer = session.participants.find((p) => !isSpectator(p));
+    if (activePlayer) {
+      const activePicks = await aggregateParticipantPicksForRound(
+        round.id,
+        activePlayer.id
+      );
+      myPicks = activePicks.filter((p) => p.rank !== targetRank);
+    }
+  }
 
 
   const showAllLists =
@@ -386,8 +403,8 @@ export async function getImpostorView(
     themeTitle,
     isImpostor,
     roundNumber: round.number,
-    totalRounds: IMPOSTOR_TOTAL_ROUNDS,
-    targetRank: getImpostorTargetRank(round.number),
+    totalRounds: session.impostorTotalRounds || IMPOSTOR_TOTAL_ROUNDS,
+    targetRank,
     roundStatus: round.status as ImpostorViewState["roundStatus"],
     myPicks,
     cardOptions: cardIds
@@ -400,9 +417,9 @@ export async function getImpostorView(
         nationality: player!.nationality,
       })),
     hasConfirmed:
-      isSpectator(viewer) ||
       viewer.status === "confirmed" ||
       !!currentRoundPick,
+    isSpectator: isSpectator(viewer),
     participantLists,
   };
 }
@@ -653,12 +670,17 @@ export async function advanceImpostorSession(
       throw new Error("Impostor não definido");
     }
 
+    const activePlayerCountAfterElimination = eliminatedId
+      ? activeIds.length - 1
+      : activeIds.length;
+
     const outcome = checkImpostorOutcome(
       eliminatedId,
       wasTie,
       impostorId,
       roundFull.number,
-      IMPOSTOR_TOTAL_ROUNDS
+      sessionFull.impostorTotalRounds || IMPOSTOR_TOTAL_ROUNDS,
+      activePlayerCountAfterElimination
     );
 
     const eliminatedParticipant = eliminatedId

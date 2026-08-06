@@ -37,6 +37,7 @@ export default function PickPage({
     null
   );
   const [roundOpenedAt, setRoundOpenedAt] = useState<string | null>(null);
+  const [isSpectator, setIsSpectator] = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -96,27 +97,27 @@ export default function PickPage({
           router.push(buildParticipantPath(p.code, sessionData, stored));
           return;
         }
-      }
 
-      const picksRes = await fetch(
-        `/api/sessions/${p.code}/picks?participantId=${stored}`
-      );
-      const picksData = await picksRes.json();
-      if (picksRes.ok) {
-        if (picksData.status === "spectator") {
-          router.push(buildParticipantPath(p.code, sessionData, stored));
-          return;
+        const picksRes = await fetch(
+          `/api/sessions/${p.code}/picks?participantId=${stored}`
+        );
+        const picksData = await picksRes.json();
+        if (picksRes.ok) {
+          if (picksData.status === "spectator") {
+            router.push(buildParticipantPath(p.code, sessionData, stored));
+            return;
+          }
+          setPicks(picksData.picks);
+          setInitialMessage(picksData.message ?? "");
+          setConfirmed(picksData.status === "confirmed");
+          if (picksData.status === "confirmed") {
+            router.push(`/s/${p.code}/status`);
+            return;
+          }
         }
-        setPicks(picksData.picks);
-        setInitialMessage(picksData.message ?? "");
-        setConfirmed(picksData.status === "confirmed");
-        if (picksData.status === "confirmed") {
-          router.push(`/s/${p.code}/status`);
-          return;
-        }
-      }
 
-      setLoading(false);
+        setLoading(false);
+      }
     }
     init();
   }, [params, router]);
@@ -133,13 +134,16 @@ export default function PickPage({
     return (
       <main className="mx-auto max-w-4xl px-4 py-8">
         <SessionHeader
-          title="Escolha sua carta"
+          title={isSpectator ? "Acompanhando a rodada" : "Escolha sua carta"}
           code={code}
-          stepLabel="Modo impostor"
-          backHref={isCreator ? `/s/${code}` : `/s/${code}/status`}
+          stepLabel={isSpectator ? "Modo espectador" : "Modo impostor"}
           showCode={false}
         />
-        <ImpostorPickView sessionCode={code} participantId={participantId} />
+        <ImpostorPickView 
+          sessionCode={code} 
+          participantId={participantId} 
+          onStateLoaded={(s) => setIsSpectator(s.isSpectator)}
+        />
         {isCreator && (
           <div className="mt-8 flex justify-center">
             <AbortSessionButton sessionCode={code} participantId={participantId} />

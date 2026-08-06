@@ -12,6 +12,7 @@ import { StandingsTable } from "@/components/standings-table";
 import { RoundSetupPanel } from "@/components/round-setup-panel";
 import { DueloLobbyConfig } from "@/components/duelo-lobby-config";
 import { ListaSecretaMpLobbyConfig } from "@/components/lista-secreta-mp-lobby-config";
+import { ImpostorLobbyConfig } from "@/components/impostor-lobby-config";
 import { LobbyModeSelector } from "@/components/lobby-mode-selector";
 import { AbortSessionButton } from "@/components/abort-session-button";
 import { MIN_IMPOSTOR_PLAYERS } from "@/lib/impostor-constants";
@@ -58,6 +59,7 @@ type SessionData = {
   totalRounds: number;
   impostorThemeId: string | null;
   impostorThemeSelected?: boolean;
+  impostorTotalRounds?: number | null;
   umSoTotalRounds?: number | null;
   listaSecretaTotalRounds?: number | null;
   listaSecretaSlotCount?: number | null;
@@ -442,10 +444,32 @@ export function SessionLobby({
             </Card>
           )
         ) : isImpostor ? (
-          <Card className="p-4 text-sm text-text-muted">
-            O tema da partida será sorteado quando o criador iniciar o jogo — assim
-            ninguém sabe o assunto antes do impostor ser definido.
-          </Card>
+          session.isCreator ? (
+            <Card>
+              <h2 className="mb-4 font-display text-lg text-foreground">
+                Configurar rodadas (Impostor)
+              </h2>
+              <ImpostorLobbyConfig
+                code={code}
+                participantId={participantId}
+                initialRounds={session.impostorTotalRounds ?? null}
+                participantsCount={session.participants.length}
+                onSaved={fetchSession}
+              />
+              <p className="mt-4 text-sm text-text-muted">
+                O tema da partida será sorteado quando o criador iniciar o jogo — assim ninguém sabe o assunto antes do impostor ser definido.
+              </p>
+            </Card>
+          ) : (
+            <Card className="p-4 text-sm text-text-muted">
+              <p className="mb-2 text-foreground">
+                {session.impostorTotalRounds
+                  ? `${session.impostorTotalRounds} rodada(s). Aguardando o criador iniciar.`
+                  : "Aguardando o criador configurar rodadas do modo impostor."}
+              </p>
+              O tema da partida será sorteado quando o criador iniciar o jogo — assim ninguém sabe o assunto antes do impostor ser definido.
+            </Card>
+          )
         ) : isDuelo ? (
           session.isCreator ? (
             <Card>
@@ -489,6 +513,7 @@ export function SessionLobby({
                 : "Aguardando o criador configurar rodadas e jogadores secretos."}
             </Card>
           )
+
         ) : (
           <RoundSetupPanel
             code={code}

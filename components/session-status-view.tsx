@@ -37,6 +37,10 @@ type SessionStatusData = {
   standings: StandingEntry[];
   lastRoundPoints?: Record<string, number>;
   lastWinningList?: WinningList | null;
+  lastElimination?: {
+    eliminatedDisplayName: string | null;
+    wasTie: boolean;
+  } | null;
   participants: {
     id: string;
     status: string;
@@ -101,7 +105,7 @@ export function SessionStatusView({
       }
 
       const targetPath = buildParticipantPath(code, sessionData, participantId);
-      if (!sessionData.isCreator && !targetPath.endsWith("/status")) {
+      if ((!sessionData.isCreator || sessionData.status === "completed") && !targetPath.endsWith("/status")) {
         router.replace(targetPath);
       }
     } finally {
@@ -117,6 +121,12 @@ export function SessionStatusView({
 
   async function handleAdvance() {
     if (!session?.advanceAction) return;
+
+    if (session.status === "completed" && session.advanceAction.redirect) {
+      router.push(`/s/${code}${session.advanceAction.redirect}`);
+      return;
+    }
+
     setAdvancing(true);
     setAdvanceError("");
 
@@ -137,6 +147,8 @@ export function SessionStatusView({
       );
       const sessionData = await sessionRes.json();
       if (sessionRes.ok) {
+        setSession(sessionData);
+        // Usamos o route builder para lidar com todos os redirecionamentos após avanço
         router.push(buildParticipantPath(code, sessionData, participantId));
         return;
       }
@@ -213,25 +225,47 @@ export function SessionStatusView({
             </Button>
           </Link>
         </Card>
-      ) : session.currentRound?.status === "voting" ? (
+      ) : session.currentRound?.status === "voting" &&
+        !(
+          session.gameMode === "impostor" &&
+          session.participants.find((p) => p.id === participantId)?.hasVoted
+        ) ? (
         <Card className="px-4 py-6 text-center">
           <p className="mb-4 text-sm text-text-muted">
             {session.gameMode === "impostor"
               ? "Vote em quem você acha que é o impostor."
               : "Resultado revelado quando o criador encerrar a rodada."}
           </p>
-          {session.gameMode === "impostor" &&
-            !isSpectator &&
-            !session.participants.find((p) => p.id === participantId)
-              ?.hasVoted && (
-              <Link href={`/s/${code}/vote`}>
-                <Button size="lg">Ir votar</Button>
-              </Link>
-            )}
+          {session.gameMode === "impostor" && !isSpectator && (
+            <Link href={`/s/${code}/vote`}>
+              <Button size="lg">Ir votar</Button>
+            </Link>
+          )}
         </Card>
       ) : null}
 
-      {viewMode.list === "winning" && session.lastWinningList ? (
+      {viewMode.list === "winning" &&
+      session.gameMode === "impostor" &&
+      session.lastElimination ? (
+        <Card className="px-4 py-6 text-center">
+          <h3 className="mb-2 font-display text-lg text-foreground">
+            Resultado da Votação
+          </h3>
+          {session.lastElimination.wasTie ? (
+            <p className="text-sm text-text-muted">
+              Houve um empate! Ninguém foi eliminado nesta rodada. O impostor continua disfarçado.
+            </p>
+          ) : (
+            <p className="text-sm text-text-muted">
+              O jogador{" "}
+              <strong className="text-red-400">
+                {session.lastElimination.eliminatedDisplayName}
+              </strong>{" "}
+              foi eliminado da partida! Como o jogo não acabou, isso significa que <strong className="text-off-white">ele não era o impostor</strong>. O grupo errou e o impostor continua entre vocês!
+            </p>
+          )}
+        </Card>
+      ) : viewMode.list === "winning" && session.lastWinningList ? (
         <WinningListCard list={session.lastWinningList} />
       ) : viewMode.list === "winning" ? (
         <Card className="px-4 py-6 text-center text-sm text-text-muted">

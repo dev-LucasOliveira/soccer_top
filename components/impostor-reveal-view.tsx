@@ -152,15 +152,14 @@ export function ImpostorRevealView({
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {state.participantLists.map((participant) => (
+        {state.participantLists
+          .filter((participant) => participant.status !== "spectator")
+          .map((participant) => (
           <Card key={participant.participantId} className="overflow-hidden p-0">
             <div className="flex items-center justify-between border-b border-card-border px-4 py-3">
               <h3 className="font-bold text-foreground">
                 {participant.displayName}
               </h3>
-              {participant.status === "spectator" && (
-                <Badge variant="default">Eliminado</Badge>
-              )}
             </div>
             <div className="space-y-1.5 p-4">
               {participant.picks.map((pick) => (

@@ -250,6 +250,43 @@ body {
   border: 1px solid rgba(237, 230, 214, 0.08);
 }
 
+.btn-danger {
+  background: #b91c1c;
+  color: var(--off-white);
+  border: 1px solid #991b1b;
+  transition: all 0.2s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #991b1b;
+  color: var(--off-white);
+}
+
+.btn-danger:disabled {
+  background: #f87171;
+  color: rgba(255, 255, 255, 0.8);
+  border-color: transparent;
+  opacity: 0.6;
+}
+
+[data-theme="night"] .btn-danger {
+  background: #7f1d1d;
+  color: var(--off-white);
+  border: 1px solid #991b1b;
+}
+
+[data-theme="night"] .btn-danger:hover:not(:disabled) {
+  background: #991b1b;
+  color: #ffffff;
+}
+
+[data-theme="night"] .btn-danger:disabled {
+  background: #450a0a;
+  color: rgba(255, 255, 255, 0.5);
+  opacity: 0.5;
+}
+
 [data-theme="night"] .pitch-panel {
   border-color: rgba(197, 162, 93, 0.15);
 }

@@ -488,6 +488,8 @@ export async function getStandings(sessionCode: string) {
   const session = await getSessionWithRounds(sessionCode);
   if (!session) return null;
 
+  if (session.gameMode !== "ranking") return [];
+
   const completedResults = await prisma.roundResult.findMany({
     where: {
       round: {

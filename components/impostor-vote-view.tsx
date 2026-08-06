@@ -141,11 +141,11 @@ export function ImpostorVoteView({
   return (
     <div className="space-y-4">
       {state.isImpostor && (
-        <Badge 
-          variant="impostor" 
-          className="text-[10px] font-bold"
+        <Badge
+          variant="impostor"
+          className="mb-4 w-full justify-center text-[10px] font-bold uppercase"
         >
-          Você é o impostor — vote em quem a tripulação pode suspeitar de você
+          Impostor, vote para enganar o grupo!
         </Badge>
       )}
 
@@ -167,17 +167,17 @@ export function ImpostorVoteView({
         {state.participants
           .filter((participant) => participant.id !== participantId)
           .map((participant) => (
-          <Button
-            key={participant.id}
-            variant="secondary"
-            size="lg"
-            className="h-auto justify-start px-4 py-4"
-            disabled={submitting || state.hasVoted}
-            onClick={() => handleVote(participant.id)}
-          >
-            <span className="font-semibold">{participant.displayName}</span>
-          </Button>
-        ))}
+            <Button
+              key={participant.id}
+              variant="secondary"
+              size="lg"
+              className="h-auto justify-start px-4 py-4"
+              disabled={submitting || state.hasVoted}
+              onClick={() => handleVote(participant.id)}
+            >
+              <span className="font-semibold">{participant.displayName}</span>
+            </Button>
+          ))}
       </div>
 
       {state.hasVoted && (

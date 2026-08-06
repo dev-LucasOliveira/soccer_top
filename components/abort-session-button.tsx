@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { getGuestToken } from "@/lib/guest";
 
 export function AbortSessionButton({
@@ -26,8 +27,9 @@ export function AbortSessionButton({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const [isOpen, setIsOpen] = useState(false);
+
   async function handleAbort() {
-    if (!window.confirm(confirmMessage)) return;
 
     setLoading(true);
     setError("");
@@ -59,12 +61,40 @@ export function AbortSessionButton({
         variant={variant}
         size={size}
         disabled={loading}
-        onClick={handleAbort}
+        onClick={() => setIsOpen(true)}
         className="w-full sm:w-auto"
       >
-        {loading ? "Encerrando..." : label}
+        {label}
       </Button>
-      {error && <p className="mt-2 text-center text-sm text-red-400">{error}</p>}
+
+      <Dialog
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="Encerrar Partida"
+      >
+        <p className="text-muted text-sm">{confirmMessage}</p>
+        
+        {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+        
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <Button
+            variant="ghost"
+            onClick={() => setIsOpen(false)}
+            disabled={loading}
+            className="order-2 sm:order-1"
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => void handleAbort()}
+            disabled={loading}
+            className="order-1 sm:order-2"
+          >
+            {loading ? "Encerrando..." : "Sim, encerrar"}
+          </Button>
+        </div>
+      </Dialog>
     </div>
   );
 }

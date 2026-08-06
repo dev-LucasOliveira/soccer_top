@@ -65,7 +65,7 @@ export const GAME_MODES: GameModeConfig[] = [
       "Mínimo de 4 jogadores",
       "Um jogador sorteado é o impostor — não vê o tema da rodada em andamento",
       "Cada rodada sorteia um tema diferente; escolham cartas, debatam e votem",
-      "Tripulação vence se eliminar o impostor; impostor vence se sobreviver",
+      "O grupo vence se eliminar o impostor; impostor vence se sobreviver",
     ],
     sessionGameMode: "impostor",
   },

@@ -364,7 +364,7 @@ function getImpostorAdvanceAction(session: {
   if (round.status === "open") {
     return {
       canAdvance:
-        players.length >= MIN_IMPOSTOR_PLAYERS &&
+        players.length > 0 &&
         players.every((p) => p.status === "confirmed"),
       label: "Iniciar debate",
       redirect: "/reveal",
@@ -985,7 +985,7 @@ function getImpostorParticipantRoute(
 
   if (roundStatus === "open") {
     if (myParticipant && isSpectator(myParticipant)) {
-      return "/status";
+      return "/pick";
     }
     if (!myParticipant || myParticipant.status !== "confirmed") {
       return "/pick";
