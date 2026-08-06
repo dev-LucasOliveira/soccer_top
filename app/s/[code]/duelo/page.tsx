@@ -92,7 +92,6 @@ export default function DueloPage({
         title={title}
         code={code}
         stepLabel={stepLabel}
-        backHref={`/s/${code}`}
         showCode={false}
       />
 

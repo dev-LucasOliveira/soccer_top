@@ -13,8 +13,17 @@ export function getRoundImpostorThemeId(filters: string): string | null {
   }
 }
 
-export function buildRoundImpostorFilters(themeId: string): string {
-  return JSON.stringify({ impostorThemeId: themeId });
+export function getRoundImpostorSeededNames(filters: string): string[] | null {
+  try {
+    const parsed = JSON.parse(filters) as { impostorSeededNames?: string[] };
+    return parsed.impostorSeededNames ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function buildRoundImpostorFilters(themeId: string, seededNames?: string[]): string {
+  return JSON.stringify({ impostorThemeId: themeId, impostorSeededNames: seededNames });
 }
 
 export function getRoundImpostorThemeTitle(filters: string): string | null {
@@ -56,14 +65,24 @@ export function maskThemeTitleForViewer(
 export function resolveImpostorRoundTheme(
   round: { filters: string; title: string },
   sessionThemeId?: string | null
-): ImpostorThemeDefinition | undefined {
-  const themeId =
-    getRoundImpostorThemeId(round.filters) ?? sessionThemeId ?? null;
-  if (themeId) {
-    return getImpostorTheme(themeId);
+): (ImpostorThemeDefinition & { seededPicks?: { rank: number; playerName: string }[] }) | undefined {
+  const themeId = getRoundImpostorThemeId(round.filters) ?? sessionThemeId ?? null;
+  let theme = themeId ? getImpostorTheme(themeId) : IMPOSTOR_THEMES.find((t) => t.title === round.title);
+  
+  if (theme) {
+    const seededNames = getRoundImpostorSeededNames(round.filters);
+    if (seededNames && seededNames.length === 2) {
+      return {
+        ...theme,
+        seededPicks: [
+          { rank: 1, playerName: seededNames[0] },
+          { rank: 2, playerName: seededNames[1] }
+        ]
+      };
+    }
+    return theme;
   }
-
-  return IMPOSTOR_THEMES.find((theme) => theme.title === round.title);
+  return undefined;
 }
 
 export const IMPOSTOR_SESSION_DISPLAY_TITLE = "Impostor";

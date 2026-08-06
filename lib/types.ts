@@ -204,6 +204,10 @@ export type ImpostorElimination = {
   eliminatedParticipantId: string | null;
   eliminatedDisplayName: string | null;
   wasTie: boolean;
+  votes: {
+    voterDisplayName: string;
+    targetDisplayName: string;
+  }[];
 };
 
 export type ImpostorSessionResult = {

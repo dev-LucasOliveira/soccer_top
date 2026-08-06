@@ -100,7 +100,7 @@ export function ImpostorLobbyConfig({
       <Button
         onClick={handleSave}
         disabled={saving || !isDirty}
-        variant={isDirty ? "default" : "secondary"}
+        variant={isDirty ? "primary" : "secondary"}
         className="w-full"
       >
         {saving ? (

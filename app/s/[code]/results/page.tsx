@@ -198,12 +198,7 @@ export default function ResultsPage({
   ) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-12">
-        <Link
-          href={`/s/${code}`}
-          className="mb-6 inline-block text-sm text-on-pitch-muted transition-colors duration-200 hover:text-off-white"
-        >
-          ← Voltar à sala
-        </Link>
+
         <p className="text-center text-red-300">{error || "Resultados indisponíveis"}</p>
       </main>
     );
@@ -214,7 +209,6 @@ export default function ResultsPage({
       <SessionHeader
         code={code}
         stepLabel="Resultado final"
-        backHref={`/s/${code}`}
         showCode={false}
       />
 

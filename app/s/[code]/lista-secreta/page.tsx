@@ -92,7 +92,6 @@ export default function ListaSecretaMpPage({
         title={title}
         code={code}
         stepLabel={stepLabel}
-        backHref={`/s/${code}`}
         showCode={false}
       />
 

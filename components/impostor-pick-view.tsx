@@ -18,7 +18,7 @@ function ListPreview({
   targetRank: number;
   highlightRank?: number;
 }) {
-  const slots = [1, 2, 3, 4, 5];
+  const slots = [1, 2, 3];
 
   return (
     <div className="space-y-1.5">
@@ -39,12 +39,10 @@ function ListPreview({
             }`}
           >
             <span
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                rank === 1 ? "rank-badge-gold gold-chip" : "rank-badge-card"
+              className={`flex h-2 w-2 shrink-0 rounded-full ${
+                isCurrent || isHighlight ? "bg-gold" : "bg-off-white/30"
               }`}
-            >
-              {rank}
-            </span>
+            />
             <span className="font-medium text-foreground">
               {pick?.playerName ??
                 (isCurrent ? "Escolha sua carta abaixo" : "—")}
@@ -219,8 +217,7 @@ export function ImpostorPickView({
             <>
               <h3 className="font-display text-base">{state.themeTitle}</h3>
               <p className="text-xs text-on-pitch-subtle">
-                Rodada {state.roundNumber}/{state.totalRounds} · escolha o #
-                {state.targetRank}
+                Rodada {state.roundNumber}/{state.totalRounds} · escolha o jogador
               </p>
             </>
           )}

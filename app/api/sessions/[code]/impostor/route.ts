@@ -30,7 +30,7 @@ export async function GET(request: Request, context: RouteContext) {
     }
 
     // Verify the caller owns the participantId they are requesting.
-    // This prevents IDOR: a tripulante iterating participantIds to find
+    // This prevents IDOR: a player iterating participantIds to find
     // isImpostor: true, or the impostor reading another player's unmasked theme.
     const session = await prisma.session.findUnique({
       where: { code },

@@ -167,9 +167,7 @@ export function ImpostorRevealView({
                   key={pick.rank}
                   className="flex items-center gap-3 rounded-lg bg-off-white-muted px-3 py-2"
                 >
-                  <span className="rank-badge-card flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-                    {pick.rank}
-                  </span>
+                  <span className="bg-off-white/30 flex h-2 w-2 shrink-0 rounded-full" />
                   <span className="font-medium text-foreground">
                     {pick.playerName}
                   </span>

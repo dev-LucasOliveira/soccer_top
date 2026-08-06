@@ -8,6 +8,7 @@ import {
   getImpostorTheme,
   listImpostorThemes,
   pickRandomImpostorThemes,
+  shuffleArray,
 } from "@/lib/impostor-themes";
 import {
   buildRoundImpostorFilters,
@@ -150,13 +151,13 @@ async function aggregateParticipantPicks(
 
 async function createRoundSeedPicks(
   roundId: string,
-  theme: { seededPicks: { rank: number; playerName: string }[] },
+  theme: { seededPicks?: { rank: number; playerName: string }[] },
   participantIds: string[],
   playersByName: Map<string, { id: string }>,
   tx: Pick<typeof prisma, "pick"> = prisma
 ) {
   const seedPickData = participantIds.flatMap((participantId) =>
-    theme.seededPicks.map((seed) => ({
+    (theme.seededPicks ?? []).map((seed) => ({
       roundId,
       participantId,
       playerId: playersByName.get(seed.playerName)!.id,
@@ -251,18 +252,19 @@ export async function startImpostorGame(
     players[Math.floor(Math.random() * players.length)];
 
   const roundCreates = themes.map((theme, index) => {
-    const seededNames = theme.seededPicks.map((pick) => pick.playerName);
-    const cardNames = buildRoundCardOptions(theme.pool, seededNames, 0, ALL_IMPOSTOR_PLAYERS);
+    const shuffledPool = shuffleArray([...theme.pool]);
+    const seededNames = [shuffledPool[0], shuffledPool[1]];
+    const cardNames = buildRoundCardOptions(theme.pool, seededNames, ALL_IMPOSTOR_PLAYERS);
     const cardIds = cardNames.map((name) => playersByName.get(name)!.id);
 
     return {
       number: index + 1,
       title: theme.title,
       topN: IMPOSTOR_TOP_N,
-      filters: buildRoundImpostorFilters(theme.id),
+      filters: buildRoundImpostorFilters(theme.id, seededNames),
       status: index === 0 ? "open" : "pending",
       cardOptions: JSON.stringify(cardIds),
-      theme,
+      theme: { ...theme, seededPicks: [{ rank: 1, playerName: seededNames[0] }, { rank: 2, playerName: seededNames[1] }] },
     };
   });
 
@@ -301,7 +303,7 @@ export async function startImpostorGame(
     );
 
     const firstRound = createdRounds[0];
-    const firstTheme = themes[0];
+    const firstTheme = roundCreates[0].theme;
     await createRoundSeedPicks(
       firstRound.id,
       firstTheme,
@@ -692,6 +694,14 @@ export async function advanceImpostorSession(
       eliminatedParticipantId: eliminatedId,
       eliminatedDisplayName: eliminatedParticipant?.displayName ?? null,
       wasTie,
+      votes: roundFull.votes.map((vote) => {
+        const voter = sessionFull.participants.find((p) => p.id === vote.voterParticipantId);
+        const target = sessionFull.participants.find((p) => p.id === vote.targetParticipantId);
+        return {
+          voterDisplayName: voter?.displayName ?? "Desconhecido",
+          targetDisplayName: target?.displayName ?? "Desconhecido",
+        };
+      }),
     };
 
     const roundResultData = { elimination };
@@ -843,7 +853,7 @@ export async function advanceImpostorSession(
     }
 
     const playersByName = await resolvePlayerIdsByName([
-      ...nextTheme.seededPicks.map((pick) => pick.playerName),
+      ...(nextTheme.seededPicks ?? []).map((pick) => pick.playerName),
       ...nextTheme.pool,
     ]);
 

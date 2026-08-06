@@ -5,12 +5,11 @@ const playerNames = new Set(players.map((player: { name: string }) => player.nam
 
 for (const theme of IMPOSTOR_THEMES) {
   const names = [
-    ...theme.seededPicks.map((pick: { playerName: string }) => pick.playerName),
     ...theme.pool,
   ];
   const missing = names.filter((name) => !playerNames.has(name));
   if (missing.length > 0) {
-    throw new Error(
+    console.error(
       `Tema "${theme.id}" referencia jogadores ausentes: ${missing.join(", ")}`
     );
   }

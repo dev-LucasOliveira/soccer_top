@@ -166,7 +166,6 @@ export default function PickPage({
         title={roundTitle}
         code={code}
         stepLabel={stepLabel || "Montando ranking"}
-        backHref={isCreator ? `/s/${code}` : `/s/${code}/status`}
         showCode={false}
       />
 

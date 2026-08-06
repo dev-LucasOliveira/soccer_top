@@ -33,7 +33,7 @@ export function ImpostorResultsView({
           variant="default"
           className={`mb-3 ${crewWon ? "border-green-400/40 text-green-300" : "border-red-400/40 text-red-300"}`}
         >
-          {crewWon ? "Tripulação venceu" : "Impostor venceu"}
+          {crewWon ? "Grupo venceu" : "Impostor venceu"}
         </Badge>
         <h2 className="font-display text-2xl text-foreground">
           O impostor era {result.impostorDisplayName}
@@ -59,42 +59,31 @@ export function ImpostorResultsView({
                 key={item.roundNumber}
                 className="rounded-lg bg-off-white-muted px-3 py-2 text-sm"
               >
-                <span className="font-medium">Rodada {item.roundNumber}:</span>{" "}
-                {item.wasTie
-                  ? "Empate — ninguém eliminado"
-                  : item.eliminatedDisplayName
-                    ? `${item.eliminatedDisplayName} eliminado`
-                    : "Sem eliminação"}
+                <div className="mb-2">
+                  <span className="font-medium">Rodada {item.roundNumber}:</span>{" "}
+                  {item.wasTie
+                    ? "Empate — ninguém eliminado"
+                    : item.eliminatedDisplayName
+                      ? `${item.eliminatedDisplayName} eliminado`
+                      : "Sem eliminação"}
+                </div>
+                {item.votes && item.votes.length > 0 && (
+                  <div className="mt-2 space-y-1 border-t border-card-border/50 pt-2 text-xs text-text-muted">
+                    {item.votes.map((vote, idx) => (
+                      <div key={idx} className="flex justify-between">
+                        <span>{vote.voterDisplayName} votou em</span>
+                        <span className="font-medium text-foreground">{vote.targetDisplayName}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
         </Card>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {Object.entries(result.participantLists).map(([id, list]) => (
-          <Card key={id} className="overflow-hidden p-0">
-            <div className="border-b border-card-border px-4 py-3">
-              <h3 className="font-bold text-foreground">{list.displayName}</h3>
-            </div>
-            <div className="space-y-1.5 p-4">
-              {list.picks.map((pick) => (
-                <div
-                  key={pick.rank}
-                  className="flex items-center gap-3 rounded-lg bg-off-white-muted px-3 py-2"
-                >
-                  <span className="rank-badge-card flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-                    {pick.rank}
-                  </span>
-                  <span className="font-medium text-foreground">
-                    {pick.playerName}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Card>
-        ))}
-      </div>
+
 
       {isCreator && (onRestart || onReturnToLobby) && (
         <div className="flex flex-col items-center gap-2">
