@@ -254,7 +254,7 @@ export async function startImpostorGame(
   const roundCreates = themes.map((theme, index) => {
     const shuffledPool = shuffleArray([...theme.pool]);
     const seededNames = [shuffledPool[0], shuffledPool[1]];
-    const cardNames = buildRoundCardOptions(theme.pool, seededNames, ALL_IMPOSTOR_PLAYERS);
+    const cardNames = buildRoundCardOptions(theme, seededNames, ALL_IMPOSTOR_PLAYERS);
     const cardIds = cardNames.map((name) => playersByName.get(name)!.id);
 
     return {

@@ -6,6 +6,7 @@ const playerNames = new Set(players.map((player: { name: string }) => player.nam
 for (const theme of IMPOSTOR_THEMES) {
   const names = [
     ...theme.pool,
+    ...(theme.decoyPool || []),
   ];
   const missing = names.filter((name) => !playerNames.has(name));
   if (missing.length > 0) {
