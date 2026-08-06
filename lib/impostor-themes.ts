@@ -3,6 +3,7 @@ export type ImpostorThemeDefinition = {
   title: string;
   description: string;
   pool: string[];
+  decoyPool?: string[];
 };
 
 export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
@@ -27,6 +28,18 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Tostão",
       "Bebeto",
     ],
+    decoyPool: [
+      "Casemiro",
+      "Thiago Silva",
+      "Alisson Becker",
+      "Ederson",
+      "Marquinhos",
+      "Roberto Carlos",
+      "Cafu",
+      "Luis Suárez",
+      "Edinson Cavani",
+      "Sergio Agüero",
+    ],
   },
   {
     id: "lendas-champions",
@@ -43,11 +56,20 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Toni Kroos",
       "Luka Modrić",
       "Clarence Seedorf",
-      "Gianluigi Buffon",
+      "Sergio Ramos",
       "Iker Casillas",
       "Raúl González",
       "Alfredo Di Stéfano",
       "Paco Gento",
+    ],
+    decoyPool: [
+      "Zlatan Ibrahimović",
+      "Gianluigi Buffon",
+      "Francesco Totti",
+      "Cesc Fàbregas",
+      "Michael Ballack",
+      "Harry Kane",
+      "Antoine Griezmann",
     ],
   },
   {
@@ -71,6 +93,16 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Ángel Di María",
       "Sergio Agüero",
     ],
+    decoyPool: [
+      "Arturo Vidal",
+      "Luis Suárez",
+      "Alexis Sánchez",
+      "Carlos Valderrama",
+      "Nicolás Otamendi",
+      "Emiliano Martínez",
+      "Marcos Rojo",
+      "Javier Mascherano",
+    ],
   },
   {
     id: "idolos-brasileirao",
@@ -92,6 +124,17 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "D'Alessandro",
       "Cássio",
       "Dudu",
+    ],
+    decoyPool: [
+      "Roberto Firmino",
+      "Fabinho",
+      "Casemiro",
+      "Marquinhos",
+      "Ederson",
+      "Alisson Becker",
+      "Gabriel Martinelli",
+      "Richarlison",
+      "Rodrygo",
     ],
   },
   {
@@ -115,6 +158,16 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Clarence Seedorf",
       "Gheorghe Hagi",
     ],
+    decoyPool: [
+      "Kaká",
+      "Juan Román Riquelme",
+      "Carlos Valderrama",
+      "Arturo Vidal",
+      "Robert Lewandowski",
+      "Sergio Ramos",
+      "Manuel Neuer",
+      "Harry Kane",
+    ],
   },
   {
     id: "goleiros-historicos",
@@ -136,6 +189,16 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Edwin van der Sar",
       "Petr Čech",
       "Rogério Ceni",
+    ],
+    decoyPool: [
+      "Jordan Pickford",
+      "Gianluigi Donnarumma",
+      "Unai Simón",
+      "Kepa Arrizabalaga",
+      "Aaron Ramsdale",
+      "Paolo Maldini",
+      "Franco Baresi",
+      "Fabio Cannavaro",
     ],
   },
   {
@@ -159,11 +222,20 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Just Fontaine",
       "Paolo Rossi",
     ],
+    decoyPool: [
+      "Erling Haaland",
+      "Zlatan Ibrahimović",
+      "George Best",
+      "Ryan Giggs",
+      "Mohamed Salah",
+      "Alfredo Di Stéfano",
+      "George Weah",
+    ],
   },
   {
     id: "lendas-futebol-ingles",
-    title: "Lendas do futebol inglês",
-    description: "Ícones da Premier League e da história da Inglaterra.",
+    title: "Lendas inglesas do futebol",
+    description: "Os maiores ícones nascidos na Inglaterra.",
     pool: [
       "Bobby Charlton",
       "Bobby Moore",
@@ -180,6 +252,16 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Ashley Cole",
       "Kevin Keegan",
       "Sir Tom Finney",
+    ],
+    decoyPool: [
+      "Thierry Henry",
+      "Eric Cantona",
+      "Dennis Bergkamp",
+      "Cristiano Ronaldo",
+      "Didier Drogba",
+      "Sergio Agüero",
+      "David Silva",
+      "Patrick Vieira",
     ],
   },
   {
@@ -203,6 +285,17 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "John Terry",
       "Virgil van Dijk",
     ],
+    decoyPool: [
+      "Roberto Carlos",
+      "Cafu",
+      "Dani Alves",
+      "Marcelo",
+      "Gennaro Gattuso",
+      "N'Golo Kanté",
+      "Roy Keane",
+      "Casemiro",
+      "Claude Makélélé",
+    ],
   },
   {
     id: "cobradores-falta",
@@ -224,6 +317,14 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Diego Maradona",
       "Rogério Ceni",
       "Ronald Koeman",
+    ],
+    decoyPool: [
+      "Filippo Inzaghi",
+      "Ruud van Nistelrooy",
+      "Miroslav Klose",
+      "Gary Lineker",
+      "Erling Haaland",
+      "Chicharito Hernández",
     ],
   },
   {
@@ -247,6 +348,16 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Pep Guardiola",
       "Paulino Alcántara",
     ],
+    decoyPool: [
+      "Cristiano Ronaldo",
+      "Sergio Ramos",
+      "Iker Casillas",
+      "Zinedine Zidane",
+      "Coutinho",
+      "Ousmane Dembélé",
+      "Antoine Griezmann",
+      "André Gomes",
+    ],
   },
   {
     id: "lendas-real-madrid",
@@ -269,10 +380,20 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Emilio Butragueño",
       "Toni Kroos",
     ],
+    decoyPool: [
+      "Lionel Messi",
+      "Xavi Hernández",
+      "Andrés Iniesta",
+      "Carles Puyol",
+      "Eden Hazard",
+      "Luka Jović",
+      "Mariano Díaz",
+      "Jonathan Woodgate",
+    ],
   },
   {
     id: "idolos-man-united",
-    title: "Os 15 Maiores Ícones do Manchester United",
+    title: "Ícones do Manchester United",
     description: "Lendas inesquecíveis dos Red Devils.",
     pool: [
       "Bobby Charlton",
@@ -290,6 +411,17 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Rio Ferdinand",
       "Denis Irwin",
       "Ole Gunnar Solskjaer",
+    ],
+    decoyPool: [
+      "Steven Gerrard",
+      "Frank Lampard",
+      "Sergio Agüero",
+      "Kevin De Bruyne",
+      "Thierry Henry",
+      "Antony",
+      "Jadon Sancho",
+      "Paul Pogba",
+      "Harry Maguire",
     ],
   },
   {
@@ -313,6 +445,15 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Andriy Shevchenko",
       "Filippo Inzaghi",
     ],
+    decoyPool: [
+      "Javier Zanetti",
+      "Alessandro Del Piero",
+      "Gianluigi Buffon",
+      "Giorgio Chiellini",
+      "Francesco Totti",
+      "Diego Milito",
+      "Wesley Sneijder",
+    ],
   },
   {
     id: "artilheiros-champions",
@@ -334,6 +475,15 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Eusébio",
       "Zlatan Ibrahimović",
       "Alessandro Del Piero",
+    ],
+    decoyPool: [
+      "Gianluigi Buffon",
+      "Iker Casillas",
+      "Paolo Maldini",
+      "Sergio Ramos",
+      "Pelé",
+      "Diego Maradona",
+      "Romário",
     ],
   },
   {
@@ -357,6 +507,17 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Wladimir",
       "Filipe Luís",
     ],
+    decoyPool: [
+      "Lúcio",
+      "Juan",
+      "Aldair",
+      "Thiago Silva",
+      "Marquinhos",
+      "Casemiro",
+      "Gilberto Silva",
+      "Mauro Silva",
+      "Dunga",
+    ],
   },
   {
     id: "campeoes-2002",
@@ -378,6 +539,14 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Dida",
       "Rogério Ceni",
       "Denílson",
+    ],
+    decoyPool: [
+      "Oliver Kahn",
+      "Miroslav Klose",
+      "Michael Ballack",
+      "Romário",
+      "Alex",
+      "Djalminha",
     ],
   },
   {
@@ -401,11 +570,21 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Luis Enrique",
       "Roberto Mancini",
     ],
+    decoyPool: [
+      "José Mourinho",
+      "Jürgen Klopp",
+      "Thomas Tuchel",
+      "Jorge Sampaoli",
+      "Julian Nagelsmann",
+      "Maurizio Sarri",
+      "André Villas-Boas",
+      "Arsène Wenger",
+    ],
   },
   {
     id: "cobradores-penalti",
     title: "Os Maiores Batedores de Pênalti",
-    description: "Aqueles que não tremiam na marca da cal.",
+    description: "Aqueles que mais marcaram gols da marca da cal.",
     pool: [
       "Cristiano Ronaldo",
       "Ronald Koeman",
@@ -422,6 +601,17 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Alan Shearer",
       "Ronaldinho Gaúcho",
       "Frank Lampard",
+    ],
+    decoyPool: [
+      "Alisson Becker",
+      "Ederson",
+      "Manuel Neuer",
+      "Thibaut Courtois",
+      "Jan Oblak",
+      "Asamoah Gyan",
+      "John Terry",
+      "Marquinhos",
+      "David Trezeguet",
     ],
   },
   {
@@ -444,6 +634,16 @@ export const IMPOSTOR_THEMES: ImpostorThemeDefinition[] = [
       "Cafu",
       "Ronaldo Nazário",
       "Daniel Passarella",
+    ],
+    decoyPool: [
+      "Zico",
+      "Johan Cruyff",
+      "Cristiano Ronaldo",
+      "Neymar",
+      "Michel Platini",
+      "Paolo Maldini",
+      "Roberto Baggio",
+      "Ferenc Puskás",
     ],
   },
 ];
@@ -486,32 +686,43 @@ export const ALL_IMPOSTOR_PLAYERS = [
   ...new Set(
     IMPOSTOR_THEMES.flatMap((theme) => [
       ...theme.pool,
+      ...(theme.decoyPool || []),
     ])
   ),
 ];
 
 export function buildRoundCardOptions(
-  pool: string[],
+  theme: ImpostorThemeDefinition,
   seededNames: string[],
   globalPool: string[] = []
 ): string[] {
-  const availableCorrect = pool.filter((name) => !seededNames.includes(name));
-  
+  const availableCorrect = theme.pool.filter((name) => !seededNames.includes(name));
+
   // Randomly pick exactly 1 correct answer from the pool (excluding the seeded ones)
   const correctCard = availableCorrect[Math.floor(Math.random() * availableCorrect.length)];
 
-  if (globalPool.length === 0) {
-    // Fallback if no global pool is provided
-    const available = shuffleArray(availableCorrect.filter(c => c !== correctCard));
-    return shuffleArray([correctCard, ...available.slice(0, 2)]);
-  }
+  const decoyPool = theme.decoyPool || [];
+  const availableDecoy = decoyPool.filter((name) => !seededNames.includes(name));
 
-  // Get random wrong cards from the global pool
-  const availableWrong = globalPool.filter(
-    (name) => !pool.includes(name) && !seededNames.includes(name)
-  );
-  
-  const wrongCards = shuffleArray(availableWrong).slice(0, 2);
+  let wrongCards: string[] = [];
+
+  // Try to pick 2 wrong cards from decoyPool
+  if (availableDecoy.length >= 2) {
+    wrongCards = shuffleArray(availableDecoy).slice(0, 2);
+  } else {
+    // Fallback to global pool if decoyPool is exhausted or missing
+    if (globalPool.length === 0) {
+      // Fallback if no global pool is provided (just pick other cards from the main pool)
+      const available = shuffleArray(availableCorrect.filter((c) => c !== correctCard));
+      wrongCards = available.slice(0, 2);
+    } else {
+      // Get random wrong cards from the global pool
+      const availableWrong = globalPool.filter(
+        (name) => !theme.pool.includes(name) && !seededNames.includes(name)
+      );
+      wrongCards = shuffleArray(availableWrong).slice(0, 2);
+    }
+  }
 
   // Return the 3 cards shuffled so the correct one is not always first
   return shuffleArray([correctCard, ...wrongCards]);
